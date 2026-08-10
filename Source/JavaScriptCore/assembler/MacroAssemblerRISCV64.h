@@ -1493,16 +1493,7 @@ public:
 
     void store64(TrustedImm32 imm, Address address)
     {
-        auto temp = temps<Data, Memory>();
-        RegisterID immRegister = RISCV64Registers::zero;
-        if (!!imm.m_value) {
-            loadImmediate(imm, temp.data());
-            m_assembler.maskRegister<32>(temp.data());
-            immRegister = temp.data();
-        }
-
-        auto resolution = resolveAddress(address, temp.memory());
-        m_assembler.sdInsn(resolution.base, immRegister, Imm::S(resolution.offset));
+        store64(TrustedImm64(imm.m_value), address);
     }
 
     void store64(TrustedImm64 imm, Address address)
@@ -1525,6 +1516,11 @@ public:
             store64(TrustedImm64(int64_t(value)), address);
         else
             store64(TrustedImm32(int32_t(value)), address);
+    }
+
+    void store64(TrustedImm32 imm, BaseIndex address)
+    {
+        store64(TrustedImm64(imm.m_value), address);
     }
 
     void store64(TrustedImm64 imm, BaseIndex address)
@@ -4552,6 +4548,18 @@ public:
         m_assembler.addiInsn(dest, trueSrc, Imm::I<0>());
         m_assembler.jalInsn(RISCV64Registers::zero, Imm::J<8>());
         m_assembler.addiInsn(dest, falseSrc, Imm::I<0>());
+    }
+
+    void moveConditionally32(RelationalCondition cond, RegisterID lhs, TrustedImm32 imm, TrustedImm32 trueSrc, RegisterID falseSrc, RegisterID dest)
+    {
+        // Materializing trueSrc takes a variable number of instructions, so the branch
+        // displacements are not known here.
+        Jump falseCase = branch32(invert(cond), lhs, imm);
+        move(trueSrc, dest);
+        Jump done = jump();
+        falseCase.link(this);
+        move(falseSrc, dest);
+        done.link(this);
     }
 
     void moveConditionally64(RelationalCondition cond, RegisterID lhs, RegisterID rhs, RegisterID src, RegisterID dest)
