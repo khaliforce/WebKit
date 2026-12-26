@@ -842,6 +842,7 @@ void Options::notifyOptionsChanged()
     Options::useWasmSIMD() = false;
     Options::useWasmIPInt() = false;
 #if !CPU(ARM_THUMB2) && !CPU(RISCV64)
+    Options::useWasmRelaxedSIMD() = false;
     // RISCV64 has BBQJIT (WEBASSEMBLY_BBQJIT enabled in PlatformEnable.h);
     // wasm SIMD and IPInt are still off above, so BBQJIT is the only wasm
     // tier on this architecture.

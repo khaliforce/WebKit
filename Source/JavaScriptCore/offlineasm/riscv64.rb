@@ -929,7 +929,7 @@ def riscv64LowerOperation(list)
             newList << Instruction.new(node.codeOrigin, "rv_slli", [source, Immediate.new(node.codeOrigin, 56), dest])
             newList << Instruction.new(node.codeOrigin, "rv_srai", [dest, Immediate.new(node.codeOrigin, 24), dest])
             newList << Instruction.new(node.codeOrigin, "rv_srli", [dest, Immediate.new(node.codeOrigin, 32), dest])
-        when [:s, :b, :q]
+        when [:s, :b, :p], [:s, :b, :q]
             newList << Instruction.new(node.codeOrigin, "rv_slli", [source, Immediate.new(node.codeOrigin, 56), dest])
             newList << Instruction.new(node.codeOrigin, "rv_srai", [dest, Immediate.new(node.codeOrigin, 56), dest])
         when [:s, :h, :i]
@@ -1628,7 +1628,7 @@ def riscv64LowerFPBranch(list)
     end
 
     def emit(newList, node, precision, condition)
-        riscv64ValidateOperands(node.operands, [FPRegisterID, FPRegisterID, LocalLabelReference])
+        riscv64ValidateOperands(node.operands, [FPRegisterID, FPRegisterID, LocalLabelReference], [FPRegisterID, FPRegisterID, LabelReference])
         operands = node.operands
 
         if [:equn, :nequn, :gtun, :gtequn, :ltun, :ltequn].include? condition
@@ -1782,7 +1782,7 @@ class Instruction
             riscv64ValidateOperands(operands, [RegisterID, RegisterID, LocalLabelReference], [RegisterID, RegisterID, LabelReference])
             $asm.puts "#{rvop(opcode)} #{operands[0].riscv64Operand}, #{operands[1].riscv64Operand}, #{operands[2].asmLabel}"
         when /^rv_b(eqz|nez|lez|ltz|gez|gtz)$/
-            riscv64ValidateOperands(operands, [RegisterID, LocalLabelReference])
+            riscv64ValidateOperands(operands, [RegisterID, LocalLabelReference], [RegisterID, LabelReference])
             $asm.puts "#{rvop(opcode)} #{operands[0].riscv64Operand}, #{operands[1].asmLabel}"
         when "rv_nop", "rv_ret", "rv_ebreak"
             $asm.puts "#{rvop(opcode)}"

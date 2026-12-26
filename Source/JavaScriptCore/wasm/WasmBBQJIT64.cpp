@@ -4819,6 +4819,13 @@ void BBQJIT::emitVectorMul(SIMDInfo info, Location left, Location right, Locatio
         m_jit.vectorMin(info, leftLocation.asFPR(), rightLocation.asFPR(), resultLocation.asFPR());
 #endif
         return { };
+#if CPU(RISCV64)
+    case SIMDLaneOperation::RelaxedMin:
+    case SIMDLaneOperation::RelaxedMax:
+    case SIMDLaneOperation::RelaxedQ15Mulr:
+    case SIMDLaneOperation::RelaxedDotI8x16I7x16:
+        return makeUnexpected(String("Relaxed SIMD is unavailable on RISC-V"_s));
+#else
     case SIMDLaneOperation::RelaxedMin:
         m_jit.vectorRelaxedMin(info, leftLocation.asFPR(), rightLocation.asFPR(), resultLocation.asFPR());
         return { };
@@ -4831,6 +4838,7 @@ void BBQJIT::emitVectorMul(SIMDInfo info, Location left, Location right, Locatio
     case SIMDLaneOperation::RelaxedDotI8x16I7x16:
         m_jit.vectorRelaxedDotI8x16I7x16(leftLocation.asFPR(), rightLocation.asFPR(), resultLocation.asFPR(), wasmScratchFPR);
         return { };
+#endif
     default:
         RELEASE_ASSERT_NOT_REACHED();
         return { };
@@ -4866,8 +4874,12 @@ void BBQJIT::emitVectorMul(SIMDInfo info, Location left, Location right, Locatio
         m_jit.vectorFusedNegMulAdd(info, mul1Location.asFPR(), mul2Location.asFPR(), addendLocation.asFPR(), resultLocation.asFPR(), wasmScratchFPR);
 #endif
     } else if (op == SIMDLaneOperation::RelaxedDotI8x16I7x16Add) {
+#if CPU(RISCV64)
+        return makeUnexpected(String("Relaxed SIMD is unavailable on RISC-V"_s));
+#else
         ScratchScope<0, 1> scratches(*this, mul1Location, mul2Location, addendLocation, resultLocation);
         m_jit.vectorRelaxedDotI8x16I7x16Add(mul1Location.asFPR(), mul2Location.asFPR(), addendLocation.asFPR(), resultLocation.asFPR(), wasmScratchFPR, scratches.fpr(0));
+#endif
     } else
         RELEASE_ASSERT_NOT_REACHED();
     return { };

@@ -584,7 +584,7 @@ CString disassembleOpcode(uint32_t *pc)
         LB, LH, LW, LBU, LHU,
         SB, SH, SW,
         ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI,
-        ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND,
+        ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, RISCV64Instructions::OR, RISCV64Instructions::AND,
         FENCE, ECALL, EBREAK,
         // RV64I Base Instruction Set (in addition to RV32I)
         LWU, LD, SD,
